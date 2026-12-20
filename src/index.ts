@@ -1,15 +1,17 @@
-import packageJson from '../package.json';
-import { InvalidIdError, MissingApiKeyError } from './errors';
+/** biome-ignore-all lint/style/noExportedImports: <check later> */
+import packageJson from '../package.json' with { type: 'json' };
+import type { HeaderLanguagesTypes, ServersTypes } from './constants';
+import { HeaderLanguagesMap, ServersMap } from './constants';
 import {
-  ServersMap,
-  type ServersTypes,
-  HeaderLanguagesMap,
-  type HeaderLanguagesTypes,
-} from './constants';
-
+  HttpError,
+  InvalidIdError,
+  MissingApiArgumentsError,
+  MissingApiKeyError,
+} from './errors';
 import type {
   GetAchievementResponse,
   GetBuffResponse,
+  GetEfstResponse,
   GetExperienceResponse,
   GetItemResponse,
   GetMapResponse,
@@ -18,221 +20,225 @@ import type {
   GetQuestResponse,
   GetSkillResponse,
   GetTitleResponse,
+  LatestUpdatesItem,
+  LatestUpdatesResponse,
+  LatestUpdatesType,
 } from './types';
-
 import { validateID } from './validate-id';
 
 /**
  * Main class for interacting with DivinePride API.
+ * Docs: https://www.divine-pride.net/tools/api-doc
  * @class DivinePride
- * @param {string} apiKey API key from DivinePride
- * @param {ServersTypes} [server='iRO'] Server to query
- * @param {HeaderLanguagesTypes} [acceptLanguage='en-US'] Language to use for querying
- * @param {RequestInit} [fetchOptions] Options to pass to the fetch API
+ * @param {string} apiKey API key from DivinePride. Obtain it from: https://www.divine-pride.net/account/profile
+ * @param {ServersTypes} [server='iRO'] Ragnarok Online region to query - this selects the RO game server whose data you want, not a divine-pride.net server. Each region has its own game data.
+ * @param {HeaderLanguagesTypes} [acceptLanguage='en-US'] Language for localized data.
+ * @param {RequestInit} [fetchOptions] Options to pass to the native fetch API
  */
 class DivinePride {
-  constructor(
-    private apiKey: string,
-    private server: ServersTypes = ServersMap.iRO,
-    private acceptLanguage = HeaderLanguagesMap['en-US'],
-    private fetchOptions?: RequestInit
-  ) {
-    if (!apiKey) {
+  private readonly apiKey: string;
+  private server: ServersTypes;
+  private acceptLanguage: HeaderLanguagesTypes;
+  private readonly fetchOptions: RequestInit;
+
+  constructor(opts: {
+    apiKey: string;
+    server?: ServersTypes;
+    acceptLanguage?: HeaderLanguagesTypes;
+    fetchOptions?: RequestInit;
+  }) {
+    if (!opts) {
+      throw new MissingApiArgumentsError();
+    }
+
+    if (!opts.apiKey) {
       throw new MissingApiKeyError();
     }
-    this.apiKey = apiKey;
-    this.server = server;
-    this.acceptLanguage = acceptLanguage;
+
+    this.apiKey = opts.apiKey;
+    this.server = opts.server ?? ServersMap.kROM;
+    this.acceptLanguage = opts.acceptLanguage ?? HeaderLanguagesMap.en;
+    this.fetchOptions = opts.fetchOptions ?? {};
   }
 
   /**
-   * Return string of the current server setting
-   * @return {*}  {string}
-   * @memberof DivinePride
+   * Return string of the current server setting.
    */
-  public getServer(): string {
+  getServer(): ServersTypes {
     return this.server;
   }
 
   /**
    * Change the current server setting.
-   * Seems to take precedence over language setting.
-   * @param {(ServersTypes | string)} server
-   * @memberof DivinePride
    */
-  public setServer(server: ServersTypes) {
+  setServer(server: ServersTypes): void {
     this.server = server;
   }
 
   /**
-   * Return string of the current language setting
-   * @return {*}  {string}
-   * @memberof DivinePride
+   * Return string of the current language setting.
    */
-  public getAcceptLanguage(): string {
+  getAcceptLanguage(): HeaderLanguagesTypes {
     return this.acceptLanguage;
   }
 
   /**
-   * Change the current language setting
-   * @param {(string | HeaderLanguagesTypes)} language
-   * @memberof DivinePride
+   * Change the current language setting.
    */
-  public setLanguage(language: HeaderLanguagesTypes) {
+  setLanguage(language: HeaderLanguagesTypes): void {
     this.acceptLanguage = language;
   }
 
-  private async request(endpoint: string) {
-    const params = new URLSearchParams({
-      apiKey: this.apiKey,
-      server: this.server,
+  private async request<T>(endpoint: string): Promise<T> {
+    const customHeaders = new Headers(this.fetchOptions.headers);
+    const headers = new Headers({
+      'Accept-Language': this.acceptLanguage,
+      'User-Agent': `${packageJson.name}/${packageJson.version}`,
+      'x-server': this.server,
     });
 
-    const response = await fetch(
-      `https://www.divine-pride.net/api/database/${endpoint}?${params}`,
-      {
-        method: 'GET',
-        headers: {
-          'Accept-Language': this.acceptLanguage,
-          'User-Agent': `${packageJson.name}/${packageJson.version}`,
-        },
-        ...this.fetchOptions,
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    for (const [key, value] of customHeaders.entries()) {
+      headers.set(key, value);
     }
 
-    const data = await response.json();
+    const normalizedEndpoint = endpoint.startsWith('database/')
+      ? endpoint
+      : `database/${endpoint}`;
 
-    return data;
+    const params = new URLSearchParams({
+      apiKey: this.apiKey,
+    });
+
+    const url = normalizedEndpoint.includes('?')
+      ? `https://www.divine-pride.net/api/${normalizedEndpoint}&${params}`
+      : `https://www.divine-pride.net/api/${normalizedEndpoint}?${params}`;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      ...this.fetchOptions,
+      headers,
+    });
+
+    if (!response.ok) {
+      throw new HttpError(
+        response.status,
+        `Request failed for endpoint: ${endpoint}`,
+        response.body
+      );
+    }
+
+    return (await response.json()) as T;
+  }
+
+  private getById<T>(endpoint: string, id: number): Promise<T> {
+    const validId = validateID(id);
+    return this.request<T>(`${endpoint}/${validId}`);
   }
 
   /**
    * Get achievement information by id.
-   * @param {number} id the achievement id
-   * @return {*}  {Promise<GetAchievementResponse>}
-   * @memberof DivinePride
    */
-  async getAchievement(id: number): Promise<GetAchievementResponse> {
-    const validId = validateID(id);
-    return await this.request(`Achievement/${validId}`);
+  getAchievement(id: number): Promise<GetAchievementResponse> {
+    return this.getById<GetAchievementResponse>('Achievement', id);
   }
 
   /**
    * Get buff information by id.
-   * @param {number} id the buff id
-   * @return {*}  {Promise<GetBuffResponse>}
-   * @memberof DivinePride
    */
-  async getBuff(id: number): Promise<GetBuffResponse> {
-    const validId = validateID(id);
-    return await this.request(`Buff/${validId}`);
+  getBuff(id: number): Promise<GetBuffResponse> {
+    return this.getById<GetBuffResponse>('Buff', id);
+  }
+
+  /**
+   * Get status effect information by id.
+   */
+  getEfst(id: number): Promise<GetEfstResponse> {
+    return this.getById<GetEfstResponse>('Efst', id);
   }
 
   /**
    * List of experience for different types.
-   * @return {*}  {Promise<GetExperienceResponse>}
-   * @memberof DivinePride
    */
-  async getExperience(): Promise<GetExperienceResponse> {
-    return await this.request(`Experience`);
+  getExperience(): Promise<GetExperienceResponse> {
+    return this.request<GetExperienceResponse>('Experience');
   }
 
   /**
    * Get a specific item by id.
-   * @param {number} id item id
-   * @return {*}  {Promise<GetItemResponse>}
-   * @memberof DivinePride
    */
-  async getItem(id: number): Promise<GetItemResponse> {
-    const validId = validateID(id);
-    return await this.request(`Item/${validId}`);
+  getItem(id: number): Promise<GetItemResponse> {
+    return this.getById<GetItemResponse>('Item', id);
   }
 
   /**
-   * Get map information by string id  ex: prt_fild08
-   * @param {string} id map id
-   * @return {*}  {Promise<GetMapResponse>}
-   * @memberof DivinePride
+   * Get latest updated entity ids in a 14-day window.
    */
-  async getMap(id: string): Promise<GetMapResponse> {
+  getLatestUpdates(
+    type: LatestUpdatesType,
+    startDate?: string
+  ): Promise<LatestUpdatesResponse> {
+    const params = new URLSearchParams({
+      type,
+      ...(startDate ? { startDate } : {}),
+    });
+
+    return this.request<LatestUpdatesResponse>(`latestupdates?${params}`);
+  }
+
+  /**
+   * Get map information by string id. Example: prt_fild08
+   */
+  getMap(id: string): Promise<GetMapResponse> {
     if (typeof id !== 'string' || id === '') {
       throw new InvalidIdError(id, 'Expected a string.');
     }
-    return await this.request(`Map/${id}`);
+
+    return this.request<GetMapResponse>(`Map/${id}`);
   }
 
   /**
    * Get monster information by id.
-   * @param {number} id monster id
-   * @return {*}  {Promise<GetMonster>}
-   * @memberof DivinePride
    */
   getMonster(id: number): Promise<GetMonsterResponse> {
-    const validId = validateID(id);
-    return this.request(`Monster/${validId}`);
+    return this.getById<GetMonsterResponse>('Monster', id);
   }
 
   /**
-   * List of monster id and monster name
-   * @param {number} id
-   * @return {*}  {Promise<GetNpcIdentityResponse>}
-   * @memberof DivinePride
+   * List of monster id and monster name.
    */
-  async getNpcIdentity(id: number): Promise<GetNpcIdentityResponse> {
-    const validId = validateID(id);
-    return await this.request(`NpcIdentity/${validId}`);
+  getNpcIdentity(id: number): Promise<GetNpcIdentityResponse> {
+    return this.getById<GetNpcIdentityResponse>('NpcIdentity', id);
   }
 
   /**
    * Get quest information by id.
-   * @param {number} id quest id
-   * @return {*}  {Promise<GetQuestResponse>}
-   * @memberof DivinePride
    */
-  async getQuest(id: number): Promise<GetQuestResponse> {
-    const validId = validateID(id);
-    return await this.request(`Quest/${validId}`);
+  getQuest(id: number): Promise<GetQuestResponse> {
+    return this.getById<GetQuestResponse>('Quest', id);
   }
 
   /**
    * Get skill information by id.
-   * @param {number} id skill id
-   * @return {*}  {Promise<GetSkillResponse>}
-   * @memberof DivinePride
    */
-  async getSkill(id: number): Promise<GetSkillResponse> {
-    const validId = validateID(id);
-    return await this.request(`Skill/${validId}`);
+  getSkill(id: number): Promise<GetSkillResponse> {
+    return this.getById<GetSkillResponse>('Skill', id);
   }
 
   /**
    * Get title information by id.
-   * @param {number} id
-   * @return {*}  {Promise<GetTitleResponse>}
-   * @memberof DivinePride
    */
-  async getTitle(id: number): Promise<GetTitleResponse> {
-    const validId = validateID(id);
-    return await this.request(`Title/${validId}`);
+  getTitle(id: number): Promise<GetTitleResponse> {
+    return this.getById<GetTitleResponse>('Title', id);
   }
 }
 
-export { DivinePride };
-export default DivinePride;
-
 export {
   HeaderLanguages,
-  Servers,
   type HeaderLanguagesTypes,
+  Servers,
   ServersMap,
   type ServersTypes,
 } from './constants';
-
-export { InvalidIdError, MissingApiKeyError };
-
 export type {
   Attack,
   Drop,
@@ -242,10 +248,10 @@ export type {
   Spawn,
   Stats,
 } from './types';
-
 export type {
   GetAchievementResponse,
   GetBuffResponse,
+  GetEfstResponse,
   GetExperienceResponse,
   GetItemResponse,
   GetMapResponse,
@@ -254,4 +260,8 @@ export type {
   GetQuestResponse,
   GetSkillResponse,
   GetTitleResponse,
+  LatestUpdatesItem,
+  LatestUpdatesResponse,
+  LatestUpdatesType,
 };
+export { DivinePride, InvalidIdError, type MissingApiKeyError };

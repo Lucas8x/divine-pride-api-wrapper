@@ -1,6 +1,6 @@
 {
   "name": "divine-pride-api-wrapper",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Unofficial Divine Pride API wrapper",
   "author": "lucas8x",
   "license": "MIT",
@@ -8,16 +8,22 @@
   "type": "module",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "npx tsup ./src/index.ts",
-    "prepack": "npm run build",
-    "test": "jest"
+    "build": "bun build --check ./src/index.ts --dts --outdir ./dist/ --minify --target node",
+    "prepack": "bun run build",
+    "test": "bun test",
+    "test:full": "RUN_EXTERNAL_API_TESTS=true DIVINE_PRIDE_API_KEY= bun test",
+    "check": "ultracite check",
+    "fix": "ultracite fix"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "cheerio": "^1.2.0",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "ultracite": "8.4.0"
   },
+  "packageManager": "bun@1.5.0",
   "files": [
     "dist/"
   ],

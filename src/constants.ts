@@ -22,23 +22,26 @@ export const Servers = [
 export type ServersTypes = (typeof Servers)[number];
 
 export const ServersMap = Object.fromEntries(
-  Servers.map((c) => [c, c]),
+  Servers.map((c) => [c, c])
 ) as Record<ServersTypes, ServersTypes>;
 
 // ------------------------------------
 
 export const HeaderLanguages = [
-  'en-US',
-  'id-ID',
-  'ja-JP',
-  'ko-KR',
-  'pt-BR',
-  'ru-RU',
-  'th-TH',
+  'en',
+  'ko',
+  'ja',
+  'pt',
+  'ru',
+  'fr',
+  'de',
+  'es',
+  'th',
+  'cn',
 ] as const;
 
 export type HeaderLanguagesTypes = (typeof HeaderLanguages)[number];
 
 export const HeaderLanguagesMap = Object.fromEntries(
-  HeaderLanguages.map((c) => [c, c]),
+  HeaderLanguages.map((c) => [c, c])
 ) as Record<HeaderLanguagesTypes, HeaderLanguagesTypes>;

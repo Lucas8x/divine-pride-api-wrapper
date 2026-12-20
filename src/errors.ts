@@ -1,7 +1,8 @@
+/** biome-ignore-all lint/style/noExcessiveClassesPerFile: <ok> */
 // Custom error classes for the DivinePride API wrapper
 
 /**
- * Base error for all DivinePride API wrapper errors.
+ * Common error for the wrapper.
  */
 export class DivinePrideError extends Error {
   constructor(message: string) {
@@ -25,15 +26,18 @@ export class InvalidIdError extends DivinePrideError {
  */
 export class HttpError extends DivinePrideError {
   status: number;
-  constructor(status: number, message: string) {
+  responseBody: Response['body'];
+
+  constructor(status: number, message: string, responseBody: Response['body']) {
     super(`HTTP error! status: ${status}. ${message}`);
     this.name = 'HttpError';
     this.status = status;
+    this.responseBody = responseBody;
   }
 }
 
 /**
- * Error thrown when the API key is missing.
+ * Error thrown when the API key is invalid/ missing.
  */
 export class MissingApiKeyError extends DivinePrideError {
   constructor() {
@@ -41,5 +45,14 @@ export class MissingApiKeyError extends DivinePrideError {
       'Please provide DivinePride API key. You can get one here: https://www.divine-pride.net/account'
     );
     this.name = 'MissingApiKeyError';
+  }
+}
+
+export class MissingApiArgumentsError extends DivinePrideError {
+  constructor() {
+    super(
+      'Missing required API class arguments. You probably left something like this: new DivinePride()'
+    );
+    this.name = 'MissingApiArgumentsError';
   }
 }

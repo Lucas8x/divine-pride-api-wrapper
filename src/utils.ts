@@ -13,16 +13,18 @@ async function getHomepageHTML() {
   return load(html, null, false);
 }
 
-async function extractServersFromPage() {
+// biome-ignore lint/correctness/noUnusedVariables: <used only in dev>
+async function extractServersFromPage(): Promise<string[]> {
   const $ = await getHomepageHTML();
-  const serversElements = $('[server]');
+  if ($ === null) {
+    return [];
+  }
 
-  const servers = [
-    ...new Set([...serversElements].map(({ attribs }) => attribs.server)),
-  ].sort((a, b) => a.localeCompare(b));
+  const servers = $('button[data-region]')
+    .map((_, el) => $(el).attr('data-region'))
+    .get();
 
-  console.log(servers);
   return servers;
 }
 
-//extractServersFromPage();
+//console.log(await extractServersFromPage());
