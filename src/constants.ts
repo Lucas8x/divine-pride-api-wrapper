@@ -1,15 +1,15 @@
 export const Servers = [
   'bRO',
   'cRO',
+  'cROZ',
   'dpRO',
   'GGH',
+  'GZero',
   'idRO',
   'iRO',
   'jRO',
   'kROM',
-  'kROS',
   'kROZ',
-  'kROZS',
   'LATAM',
   'ropEU',
   'ropRU',
@@ -17,7 +17,6 @@ export const Servers = [
   'thROG',
   'twRO',
   'twROZ',
-  'vnRO',
 ] as const;
 
 export type ServersTypes = (typeof Servers)[number];
@@ -29,13 +28,16 @@ export const ServersMap = Object.fromEntries(
 // ------------------------------------
 
 export const HeaderLanguages = [
-  'en-US',
-  'id-ID',
-  'ja-JP',
-  'ko-KR',
-  'pt-BR',
-  'ru-RU',
-  'th-TH',
+  'en',
+  'ko',
+  'ja',
+  'pt',
+  'ru',
+  'fr',
+  'de',
+  'es',
+  'th',
+  'cn',
 ] as const;
 
 export type HeaderLanguagesTypes = (typeof HeaderLanguages)[number];

@@ -1,6 +1,6 @@
 import type { HeaderLanguagesTypes, ServersTypes } from './constants';
 
-export interface GetAchievementResponse {
+export type GetAchievementResponse = {
   id: number;
   title: string;
   summary: string;
@@ -16,9 +16,9 @@ export interface GetAchievementResponse {
   group: string;
   major: number;
   minor: number;
-}
+};
 
-export interface GetBuffResponse {
+export type GetBuffResponse = {
   id: number;
   description: string;
   image: string;
@@ -26,33 +26,88 @@ export interface GetBuffResponse {
   resetDispel: boolean;
   save: boolean;
   debuff: boolean;
-}
+};
+
+export type GetEfstResponse = {
+  id: number;
+  key?: string;
+  name?: string;
+  description?: string;
+  iconUrl?: string;
+  [key: string]: unknown;
+};
+
+export type LatestUpdatesType = 'monster' | 'item' | 'efst' | 'skill';
+
+export type LatestUpdatesItem = {
+  id: number;
+  lastUpdate: string;
+};
+
+export type LatestUpdatesResponse = {
+  region: string;
+  type: LatestUpdatesType;
+  startDate: string;
+  endDate: string;
+  results: LatestUpdatesItem[];
+};
 
 // ------------------------------------
 
-export interface Experience {
+export type Experience = {
   [key: string]: number;
-}
+};
 
-export interface GetExperienceResponse {
+export type GetExperienceResponse = {
   base_normal: Experience;
   base_rebirth: Experience;
-}
+};
 
 // ------------------------------------
 
-export interface GetItemResponse {
-  classNum: number;
-  sets: any[];
-  soldBy: any[];
+export type GetItemResponse = {
   id: number;
-  name: string;
-  description: string;
-  slots: number;
-  setname: any;
-  itemTypeId: number;
-  itemSubTypeId: number;
-  itemSummonInfoContainedIn: Array<{
+  name?: string;
+  aegisName?: string;
+  iconUrl?: string;
+  type?: string;
+  subType?: string;
+  description?: string;
+  sellPrice?: number;
+  buyPrice?: number;
+  weight?: number;
+  canDrop?: boolean;
+  canTrade?: boolean;
+  canStore?: boolean;
+  canCart?: boolean;
+  canSellToNpc?: boolean;
+  canMail?: boolean;
+  canAuction?: boolean;
+  canGuildStorage?: boolean;
+  itemMoveInfo?: {
+    drop?: boolean;
+    trade?: boolean;
+    store?: boolean;
+    cart?: boolean;
+    sell?: boolean;
+    mail?: boolean;
+    auction?: boolean;
+    guildStore?: boolean;
+  };
+  allJobsAllowed?: boolean;
+  allowedJobIds?: number[];
+  sources?: unknown[];
+  scripts?: unknown[];
+  dataUpdatedAtUtc?: string;
+  region?: string;
+  classNum?: number;
+  sets?: unknown[];
+  soldBy?: unknown[];
+  slots?: number;
+  setname?: unknown;
+  itemTypeId?: number;
+  itemSubTypeId?: number;
+  itemSummonInfoContainedIn?: Array<{
     Type: number;
     sourceId: number;
     sourceName: string;
@@ -60,27 +115,26 @@ export interface GetItemResponse {
     targetName: string;
     count: number;
     totalOfSource: number;
-    summonType: any;
+    summonType: unknown;
     chance: number;
   }>;
-  itemSummonInfoContains: any[];
-  attack: any;
-  defense: number;
-  weight: number;
-  requiredLevel: any;
-  limitLevel: any;
-  itemLevel: any;
-  job: number;
-  compositionPos: any;
-  attribute: any;
-  location: string;
-}
+  itemSummonInfoContains?: unknown[];
+  attack?: unknown;
+  defense?: number;
+  requiredLevel?: unknown;
+  limitLevel?: unknown;
+  itemLevel?: unknown;
+  job?: number;
+  compositionPos?: unknown;
+  attribute?: unknown;
+  location?: string;
+};
 
-export interface GetMapResponse {
+export type GetMapResponse = {
   mapname: string;
   name: string;
   mp3: string;
-  spawn: any[];
+  spawn: unknown[];
   npcs: Array<{
     id: number;
     name: string;
@@ -89,11 +143,11 @@ export interface GetMapResponse {
     y: number;
     type: string;
   }>;
-}
+};
 
 // ------------------------------------
 
-export interface Stats {
+export type Stats = {
   attackRange: number;
   level: number;
   health: number;
@@ -121,26 +175,26 @@ export interface Stats {
   ai: string;
   mvp: number;
   class: number;
-}
+};
 
-export interface Attack {
+export type Attack = {
   minimum: number;
   maximum: number;
-}
+};
 
-export interface Drop {
+export type Drop = {
   itemId: number;
   chance: number;
   stealProtected: boolean;
-}
+};
 
-export interface Spawn {
+export type Spawn = {
   mapname: string;
   amount: number;
   respawnTime: number;
-}
+};
 
-export interface Skill {
+export type Skill = {
   skillId: number;
   status: string;
   level: number;
@@ -148,83 +202,116 @@ export interface Skill {
   casttime: number;
   delay: number;
   interruptable: boolean;
-  condition: any;
-  conditionValue: any;
-}
+  condition: unknown;
+  conditionValue: unknown;
+};
 
-export interface PropertyTable {
+export type PropertyTable = {
   [elementIndex: string]: number;
-}
+};
 
-export interface GetMonsterResponse {
+export type GetMonsterResponse = {
   id: number;
-  dbname: string;
-  name: string;
-  stats: Stats;
-  spawnSet: any[];
-  slaves: any[];
-  metamorphosis: any[];
-  sounds: string[];
-  questObjective: number[];
-  drops: Drop[];
-  mapDrops: any[];
-  mvpdrops: any[];
-  spawn: Spawn[];
-  skill: Skill[];
-  propertyTable: PropertyTable;
-}
+  name?: string;
+  spriteName?: string;
+  level?: number;
+  race?: string;
+  element?: string;
+  elementLevel?: number;
+  size?: string;
+  type?: string;
+  health?: number;
+  attackRange?: string;
+  def?: number;
+  mDef?: number;
+  hit?: number;
+  flee?: number;
+  drops?: Drop[];
+  mvpDrops?: Drop[];
+  spawns?: Spawn[];
+  skills?: Skill[];
+  dataUpdatedAtUtc?: string;
+  region?: string;
+  dbname?: string;
+  stats?: Stats;
+  spawnSet?: unknown[];
+  slaves?: unknown[];
+  metamorphosis?: unknown[];
+  sounds?: string[];
+  questObjective?: number[];
+  mapDrops?: unknown[];
+  mvpdrops?: unknown[];
+  spawn?: Spawn[];
+  skill?: Skill[];
+  propertyTable?: PropertyTable;
+};
 
 // ------------------------------------
 
-export interface GetNpcIdentityResponse {
+export type GetNpcIdentityResponse = {
   [x: string]: number;
-}
+};
 
-export interface GetQuestResponse {
+export type GetQuestResponse = {
   id: number;
   title: string;
   image: string;
   quickinfo: string;
   info: string;
   time: number;
-  hunt: any;
-  qitem_mob: any;
-  qitem_name: any;
+  hunt: unknown;
+  qitem_mob: unknown;
+  qitem_name: unknown;
   qitem_percent: number;
   qitem_job: number;
-}
+};
 
-export interface GetSkillResponse {
+export type GetSkillResponse = {
   id: number;
-  globalization: Array<{
+  name?: string;
+  databaseName?: string;
+  iconUrl?: string;
+  description?: string;
+  skillType?: string;
+  targetType?: string;
+  maxLevel?: number;
+  spCost?: string;
+  castTime?: string;
+  cooldown?: string;
+  range?: string;
+  levelTable?: unknown[];
+  prerequisites?: unknown[];
+  dataUpdatedAtUtc?: string;
+  region?: string;
+  globalization?: Array<{
     name: string;
     description: string;
     server: number;
     language: number;
   }>;
-}
+};
 
-export interface GetTitleResponse {
+export type GetTitleResponse = {
   id: number;
   title: string;
   achievement: {
     id: number;
     title: string;
-    summary: any;
-    details: any;
+    summary: unknown;
+    details: unknown;
     score: number;
-    text: any;
-    count: any;
-    shortcut: any;
-    itemId: any;
-    titleId: any;
-    buffId: any;
+    text: unknown;
+    count: unknown;
+    shortcut: unknown;
+    itemId: unknown;
+    titleId: unknown;
+    buffId: unknown;
     ui_type: number;
-    group: any;
+    group: unknown;
     major: number;
-    minor: any;
+    minor: unknown;
   };
-}
+};
 
 // ------------------------------------
 

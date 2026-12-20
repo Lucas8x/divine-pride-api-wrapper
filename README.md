@@ -1,8 +1,8 @@
 [![npm version](https://img.shields.io/npm/v/divine-pride-api-wrapper.svg?style=flat-square)](https://www.npmjs.com/package/divine-pride-api-wrapper)
 
-# Unofficial Divine Pride API in NodeJS
+# Unofficial Divine Pride API for NodeJS
 
-Unofficial API wrapper for [DivinePride](https://www.divine-pride.net/api)
+Unofficial API wrapper for [DivinePride](https://www.divine-pride.net) - [Official Docs](https://www.divine-pride.net/tools/api-doc)
 
 ## Install
 
@@ -12,19 +12,25 @@ npm install divine-pride-api-wrapper
 
 ## Credentials
 
-You will need a divine pride account. To create an account just go to this page: [Register](https://www.divine-pride.net/forum/index.php?/register/)
+You will need a divine pride account. To create an account just go to this page: [Register](https://www.divine-pride.net/forum/index.php?/register).
 
-The key can be obtained on account page: [Account](https://www.divine-pride.net/account)
+The key can be obtained on your [profile page](https://www.divine-pride.net/account/profile).
 
 ## Using the wrapper
 
 ```javascript
 import DivinePride from 'divine-pride-api-wrapper';
 
-const api = new DivinePride('YOUR_DIVINE_PRIDE_API_KEY', 'YOUR_SERVER');
+const api = new DivinePride({
+  apiKey: 'YOUR_DIVINE_PRIDE_API_KEY',
+  server: 'YOUR_SERVER',
+});
 
 // example
-const api = new DivinePride('a1b2c3d4e5f6', 'bRO');
+const api = new DivinePride({
+  apiKey: 'a1b2c3d4e5f6',
+  server: 'bRO',
+});
 ```
 
 ## Methods
@@ -35,12 +41,11 @@ const api = new DivinePride('a1b2c3d4e5f6', 'bRO');
 Change the language and information of the response data.
 
 ```javascript
-api.setServer('bRO')
+api.setServer('bRO');
 ```
-
 ```text
 Servers
-bRO, cRO, dpRO, GGH, idRO, iRO, jRO, kROM, kROS, kROZ, kROZS, ropEU, ropRU, thROC, thROG, twRO, vnRO
+bRO, cRO, cROZ, dpRO, GGH, GZero, idRO, iRO, jRO, kROM, kROZ, LATAM, ropEU, ropRU, thROC, thROG, twRO, twROZ,
 ```
 
 <!-- ### .setLanguage(language)
@@ -48,64 +53,72 @@ bRO, cRO, dpRO, GGH, idRO, iRO, jRO, kROM, kROS, kROZ, kROZS, ropEU, ropRU, thRO
 Also change the language of the response data.
 Will be sent in the Accept-Language header. -->
 
-### .getAchievement(id)
+### .getMonster(id)
 
+Retrieve detailed information for a single monster by its ID.
 ```javascript
-api.getAchievement(200031)
+api.getMonster(1002);
+```
+
+### .getItem(id)
+
+Retrieve detailed information for a single item by its ID.
+```javascript
+api.getItem(512);
+```
+
+### .getSkill(id)
+Retrieve detailed information for a single skill by its ID.
+```javascript
+api.getSkill(29);
+```
+
+### .getEfst(id)
+Retrieve detailed information for a single status effect (buff/debuff) by its ID.
+```javascript
+api.getEfst(29);
 ```
 
 ### .getBuff(id)
 
 ```javascript
-api.getBuff(12)
-```
-
-### .getExperience()
-
-```javascript
-api.getExperience()
-```
-
-### .getItem(id)
-
-```javascript
-api.getItem(2576)
+api.getBuff(12);
 ```
 
 ### .getMap(id)
 
 ```javascript
-api.getMap('prt_fild08')
+api.getMap('prt_fild08');
 ```
 
-### .getMonster(id)
+### .getAchievement(id)
 
 ```javascript
-api.getMonster(1002)
+api.getAchievement(200031);
+```
+
+### .getExperience()
+
+```javascript
+api.getExperience();
 ```
 
 ### .getNpcIdentity(id)
 
 ```javascript
-api.getNpcIdentity(1002)
+api.getNpcIdentity(1002);
 ```
 
 ### .getQuest(id)
 
 ```javascript
-api.getQuest(1000)
-```
-
-### .getSkill(id)
-
-```javascript
-api.getSkill(29)
+api.getQuest(1000);
 ```
 
 ### .getTitle(id)
 
 ```javascript
-api.getTitle(1022)
+api.getTitle(1022);
 ```
 
 ## License

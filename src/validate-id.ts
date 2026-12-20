@@ -1,8 +1,12 @@
 import { InvalidIdError } from './errors';
 
-export function validateID(id: any): number {
+export function validateID(id: unknown): number {
   if (id === undefined || id === null) {
     throw new InvalidIdError(id, 'ID cannot be undefined or null.');
+  }
+
+  if (typeof id !== 'number' && typeof id !== 'string') {
+    throw new InvalidIdError(id, 'Expected a number or string.');
   }
 
   const numericId = typeof id === 'string' ? Number(id) : id;
